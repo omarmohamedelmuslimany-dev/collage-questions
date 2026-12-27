@@ -177,7 +177,8 @@ const quizData=[
 {"q":"MANAGES and WORKS_FOR are:","o":["The same relationship type","Two distinct relationship types between EMPLOYEE and DEPARTMENT","Weak entities","Derived attributes"],"a":1,"e":"Managing and working for are different associations."},
 {"q":"Locations of a DEPARTMENT in the COMPANY ER diagram is a:","o":["Key attribute","Derived attribute","Weak entity","Multivalued attribute"],"a":3,"e":"A department can have several locations."},
 {"q":"Name of EMPLOYEE in the COMPANY ER diagram is a composite attribute made of:","o":["Fname, Minit and Lname","Street, City and Zip","Bdate and Sex","Hours and Salary"],"a":0,"e":"Name splits into first, middle initial and last."},
-{"q":"The key attribute of EMPLOYEE in the COMPANY ER diagram is:","o":["Salary","Ssn","Sex","Address Answer Key"}
+{"q":"The key attribute of EMPLOYEE in the COMPANY ER diagram is:","o":["Salary","Ssn","Sex","Address"],"a":1,"e":"Ssn uniquely identifies each employee."}
+];
 const $=id=>document.getElementById(id),L='ABCD';
 let picks=[],missedOnly=false;
 const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
