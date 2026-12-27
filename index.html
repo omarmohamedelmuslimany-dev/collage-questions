@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Database Systems Quiz</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--fg:#14213d;--line:#c5d0dc;--ac:#1d4e89;--ok:#c9efd5;--no:#f9d0d0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#182235;--fg:#e6edf5;--line:#34445e;--ac:#8ab8ee;--ok:#1d5a37;--no:#6e2a30}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:2px solid var(--ac);padding:.75rem 1rem}
+header>div,main{max-width:720px;margin:auto}
+h1{font:600 1.3rem Georgia,serif;margin:0 0 .4rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#stat{margin-right:auto}
+progress{width:100%;accent-color:var(--ac)}
+main{padding:1rem;display:grid;gap:1rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;display:grid;gap:.5rem}
+h2{font-size:1rem;margin:0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:.5rem .75rem;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--ac)}
+button:disabled{cursor:default}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+p{margin:0}[hidden]{display:none}
+</style></head><body>
+<header><div><h1>Fundamentals of Database Systems</h1>
+<div class="bar"><span id="stat" aria-live="polite"></span>
+<button id="all">Show All</button><button id="miss">Missed Questions Only</button><button id="reset">Reset Quiz</button></div>
+<progress id="prog" max="150" value="0" aria-label="Questions answered"></progress></div></header>
+<main id="quiz"></main>
+<script>
+const quizData=[
+{"q":"A database is best defined as:","o":["A collection of related data","A random assortment of data files","A software package used to write programs","A hardware device used to store files"],"a":0,"e":"A database is an organized set of logically related data."},
+{"q":"Which of the following best defines data?","o":["Processed results used directly for decision making","Software that manages files","A collection of application programs","Known facts that can be recorded and have an implicit meaning"],"a":3,"e":"Data are recordable facts that carry implicit meaning."},
+{"q":"The part of the real world about which data is stored in a database is called the:","o":["Macro-world","Meta-world","Mini-world","Data warehouse"],"a":2,"e":"The mini-world is the slice of reality the database models."},
+{"q":"A DBMS is:","o":["A collection of related data about a mini-world","A software package/system that facilitates the creation and maintenance of a computerized database","A set of paper-based files","A hardware server used for storage only"],"a":1,"e":"A DBMS is the software that creates and maintains databases."},
+{"q":"The DBMS software together with the data itself is called a:","o":["Data model","Schema","Data dictionary","Database system"],"a":3,"e":"The data plus the DBMS software form a database system."},
+{"q":"Raw facts that have not yet been processed to reveal their meaning are called:","o":["Information","Data","Knowledge","Metadata"],"a":1,"e":"Data are facts not yet processed into meaning."},
+{"q":"Information is:","o":["Raw unprocessed facts","Only stored in files","Produced by processing data","The same as meta-data"],"a":2,"e":"Processing gives data context, turning it into information."},
+{"q":"Which of the following is NOT a quality of good information for decision making?","o":["Redundant","Accurate","Relevant","Timely"],"a":0,"e":"Redundancy adds repetition, not quality."},
+{"q":"Another name for the mini-world is:","o":["Universe of Discourse (UoD)","Unit of Data (UoD)","Universal Object Definition","User of Database"],"a":0,"e":"Universe of Discourse is the standard synonym for mini-world."},
+{"q":"A random assortment of data:","o":["Is always a database","Is called a data warehouse","Is called meta-data","Cannot correctly be referred to as a database"],"a":3,"e":"A database requires logically coherent data with inherent meaning."},
+{"q":"Traditional database applications mainly store:","o":["Satellite images only","Video streams only","Numeric and textual data","Weather maps only"],"a":2,"e":"Traditional applications handle mostly text and numbers."},
+{"q":"Geographic Information Systems (GIS) are used to:","o":["Support only banking transactions","Store and analyze maps, weather data and satellite images","Compile programs","Back up databases"],"a":1,"e":"GIS manages spatial data such as maps and imagery."},
+{"q":"Data warehouses are mainly used to:","o":["Run airline seat reservations","Replace the operating system","Compile queries","Support decision making"],"a":3,"e":"Warehouses gather historical data for analysis and decisions."},
+{"q":"OLAP stands for:","o":["On-line Application Processing","On-line Analytical Processing","Object-Level Access Protocol","Operational Log and Access Policy"],"a":1,"e":"OLAP means analytical processing of large data volumes online."},
+{"q":"Which set of processes does a DBMS facilitate?","o":["Defining, constructing, manipulating and sharing","Compiling, linking, printing and scanning","Designing, printing, formatting and deleting","Typing, saving, copying and pasting"],"a":0,"e":"These four are the core processes a DBMS supports."},
+{"q":"Defining a database involves:","o":["Storing the data on disk","Querying the data","Specifying data types, structures and constraints","Backing up the data"],"a":2,"e":"Definition declares what the data looks like before any is stored."},
+{"q":"The database definition or descriptive information stored by the DBMS is called:","o":["Mini-data","Raw data","Transaction data","Meta-data"],"a":3,"e":"Meta-data is data describing the database."},
+{"q":"The DBMS stores meta-data in the form of a:","o":["Database catalog or dictionary","Spreadsheet","Backup tape","Application program"],"a":0,"e":"The catalog holds the meta-data."},
+{"q":"Constructing a database means:","o":["Writing the application programs","Storing the data itself on a storage medium controlled by the DBMS","Specifying field lengths","Designing the user interface"],"a":1,"e":"Construction is loading the actual data onto storage."},
+{"q":"Protection of a database includes:","o":["Only password creation","Only hardware repair","System protection against crashes and security protection against unauthorized access","Only data entry"],"a":2,"e":"Protection covers both failures and unauthorized access."},
+{"q":"Which DBMS function guarantees correctness, validity and consistency of data?","o":["Security enforcement","Concurrency control","Integrity enforcement","Recovery from failure"],"a":2,"e":"Integrity rules keep data correct and consistent."},
+{"q":"Which DBMS function prevents data from illegal uses?","o":["Security enforcement","Integrity enforcement","Query optimization","Interaction with file manager"],"a":0,"e":"Security blocks unauthorized or illegal use."},
+{"q":"Controlling the interference between concurrent programs is the job of:","o":["Security enforcement","Integrity enforcement","Query processing","Concurrency control"],"a":3,"e":"Concurrency control manages simultaneous access safely."},
+{"q":"The UNIVERSITY database example has how many files (tables)?","o":["3","5","4","6"],"a":1,"e":"The example uses STUDENT, COURSE, SECTION, GRADE_REPORT and PREREQUISITE."},
+{"q":"Which of the following is NOT a file/table in the UNIVERSITY database example?","o":["Student","Employee","Section","Grade_Report"],"a":1,"e":"EMPLOYEE belongs to the COMPANY example instead."},
+{"q":"In the UNIVERSITY database, which file stores the grades that students receive in sections?","o":["GRADE_REPORT","STUDENT","COURSE","PREREQUISITE"],"a":0,"e":"GRADE_REPORT links students, sections and grades."},
+{"q":"In the UNIVERSITY database, which file stores the prerequisites of each course?","o":["SECTION","COURSE","PREREQUISITE","STUDENT"],"a":2,"e":"PREREQUISITE records which courses require which."},
+{"q":"Which of the following is an example of a database QUERY in the UNIVERSITY example?","o":["Change the class of 'Smith' to sophomore","Create a new section for the 'Database' course","Enter a grade of 'A' for 'Smith'","Retrieve the transcript of 'Smith'"],"a":3,"e":"A query only retrieves data without changing it."},
+{"q":"Which of the following is an example of a database UPDATE in the UNIVERSITY example?","o":["List the prerequisites of the 'Database' course","Retrieve the transcript of 'Smith'","List the names of students who took a section","Change the class of 'Smith' to sophomore"],"a":3,"e":"An update changes stored data."},
+{"q":"In the Database System diagram, the 'Stored Database Definition' is also called:","o":["Instance","Transaction","Meta-data","View"],"a":2,"e":"The stored definition is the data about the data."},
+{"q":"Program-data dependence in file processing means that:","o":["All programs maintain meta-data for each file they use","Programs never depend on file structure","Data is independent of programs","The DBMS stores the meta-data"],"a":0,"e":"In file processing, each program holds its own file descriptions."},
+{"q":"Duplication of data in file processing results in:","o":["Faster access always","Wasted storage space","Improved integrity","Centralized control"],"a":1,"e":"Storing the same data repeatedly wastes space."},
+{"q":"Which of the following is NOT a main characteristic of the database approach?","o":["Data redundancy","Self-describing nature","Insulation between programs and data","Support of multiple views of data"],"a":0,"e":"The database approach aims to control redundancy, not feature it."},
+{"q":"A fundamental characteristic of the database approach is that the database system contains:","o":["Only the data","Only the application programs","Only the user views","The database itself and a complete description of its structure and constraints"],"a":3,"e":"The system is self-describing because it stores its own definition."},
+{"q":"Meta-data describes:","o":["The users of the database","The structure of the primary database","The hardware used","The programming language"],"a":1,"e":"Meta-data records the database's structure."},
+{"q":"Which type of database systems do NOT require meta-data and store self-describing data?","o":["Relational systems","Legacy systems","NoSQL systems","File systems"],"a":2,"e":"Many NoSQL systems embed structure within the data itself."},
+{"q":"In traditional file processing, the structure of data files is embedded in:","o":["The DBMS catalog","The operating system","The application programs","The hardware"],"a":2,"e":"Each file-processing program declares the file structure itself."},
+{"q":"The property by which the structure of data files is stored in the catalog separately from the access programs is called:","o":["Program-data dependence","Data redundancy","Data duplication","Program-data independence"],"a":3,"e":"Keeping structure in the catalog lets it change without rewriting programs."},
+{"q":"The characteristic that allows program-data independence and program-operation independence is called:","o":["Data redundancy","Data abstraction","Concurrency control","Query optimization"],"a":1,"e":"Abstraction hides implementation, giving both kinds of independence."},
+{"q":"A DBMS provides users with a conceptual representation of data that does NOT include:","o":["Details of how the data is stored and how operations are implemented","Entities","Relationships","Data types"],"a":0,"e":"Conceptual representations hide storage and implementation details."},
+{"q":"Informally, a data model is:","o":["A type of hardware","A backup utility","A type of data abstraction used to provide a conceptual representation","A programming language"],"a":2,"e":"A data model is the tool that provides data abstraction."},
+{"q":"Support of multiple views of the data means that:","o":["Different users can see different perspectives of the same data","Every user sees the entire database","Only one view exists","Views are stored in application programs"],"a":0,"e":"Each user group can get its own view of shared data."},
+{"q":"In the multiple-views example, USER1 needs to:","o":["Check that students took all prerequisite courses","Delete courses","Back up the database","Access and print the transcript of each student"],"a":3,"e":"USER1 is interested in student transcripts."},
+{"q":"In the multiple-views example, USER2 needs to:","o":["Print the transcript of each student","Check that students have taken all the prerequisite courses","Create new sections","Change student grades"],"a":1,"e":"USER2 verifies prerequisite completion."},
+{"q":"The DBMS provides concurrency control to ensure:","o":["Faster hardware","Larger storage","Correct behavior when multiple users access the same database","Better user interfaces"],"a":2,"e":"Concurrency control keeps simultaneous updates correct."},
+{"q":"OLTP stands for:","o":["On-Line Table Processing","On-Line Transaction Processing","Object-Level Transaction Protocol","Optimized Logical Table Processing"],"a":1,"e":"OLTP refers to online transaction processing."},
+{"q":"OLTP allows:","o":["Only one transaction per hour","Only batch processing","No concurrent access","Hundreds of concurrent transactions to execute per second"],"a":3,"e":"OLTP systems handle heavy concurrent transaction loads."},
+{"q":"A transaction is:","o":["An executing program or process that includes one or more database accesses","A backup copy of the database","A type of meta-data","A schema diagram"],"a":0,"e":"A transaction is a running unit of database accesses."},
+{"q":"The isolation property ensures that:","o":["All operations of a transaction are executed or none are","Data is stored on disk","Users are authenticated","Each transaction appears to execute in isolation from other transactions"],"a":3,"e":"Isolation hides concurrent transactions from one another."},
+{"q":"The atomicity property ensures that:","o":["Transactions run concurrently without any control","Either all database operations in a transaction are executed or none are","Data is duplicated","Each transaction sees other transactions' partial work"],"a":1,"e":"Atomicity is all-or-nothing execution."},
+{"q":"Data abstraction generally refers to:","o":["Adding more details of data storage","Copying data into many files","Suppression of details of data organization and storage and highlighting of essential features","Encrypting data"],"a":2,"e":"Abstraction keeps essentials and hides storage detail."},
+{"q":"A data model is:","o":["A collection of concepts used to describe the structure of a database","A collection of user passwords","A type of application program","A hardware component"],"a":0,"e":"A data model supplies concepts for describing database structure."},
+{"q":"Data model constructs typically include:","o":["Elements (and data types), groups of elements, and relationships among groups","Only data values","Only hardware components","Only users"],"a":0,"e":"Models define elements, their groupings and their relationships."},
+{"q":"Which data models provide concepts close to the way users perceive data?","o":["Low-level (physical) data models","Hardware models","Network protocols","High-level (conceptual) data models"],"a":3,"e":"High-level models match how users think about data."},
+{"q":"Conceptual data models use concepts such as:","o":["Records, files and indexes only","Disks, tapes and cables","Entities, attributes and relationships","Bits and bytes"],"a":2,"e":"Entities, attributes and relationships are the conceptual building blocks."},
+{"q":"Implementation (representational) data models provide concepts that:","o":["Describe only disk details","Are understood by end users but not far removed from how data is organized in storage","Are only for hardware engineers","Are only used for printing"],"a":1,"e":"Representational models balance user understanding with storage organization."},
+{"q":"Which of the following is a widely used representational data model?","o":["Entity-Relationship model","Physical file model","Access path model","Relational data model"],"a":3,"e":"The relational model is the most widely used implementation model."},
+{"q":"The legacy data models are:","o":["Relational and ER models","EER and UML models","Network and hierarchical models","Object and XML only"],"a":2,"e":"Network and hierarchical models predate the relational model."},
+{"q":"Physical (low-level) data models describe:","o":["How data is stored as files, including record formats, orderings and access paths","How users view data","Entities and relationships","User interfaces"],"a":0,"e":"Physical models detail how bytes are organized and accessed."},
+{"q":"An access path is:","o":["A path to the user's computer","A search structure that makes the search for particular records efficient, such as indexing or hashing","A network cable","A type of constraint"],"a":1,"e":"Indexes and hashing are access paths that speed searches."},
+{"q":"The description of a database, including its structure, data types and constraints, is called the:","o":["Database schema","Database state","Database instance","Database snapshot"],"a":0,"e":"The schema is the database's description."},
+{"q":"A schema diagram displays:","o":["All actual data values","Only the users","Only the indexes","The structure of each record type but not the actual record instances"],"a":3,"e":"A schema diagram shows structure only, not data."},
+{"q":"The actual data stored in a database at a particular moment in time is called the:","o":["Database schema","Meta-data","Database state","Data model"],"a":2,"e":"The state is the data present at a given moment."},
+{"q":"Which of the following is NOT another name for the database state?","o":["Instance","Schema","Occurrence","Snapshot"],"a":1,"e":"Schema means the description, not the current contents."},
+{"q":"Which changes more frequently?","o":["The database schema","The data model","The DBMS catalog structure","The database state"],"a":3,"e":"The state changes with every insert, delete or update."},
+{"q":"A valid state is a state that:","o":["Contains no data","Is stored on tape","Satisfies the structure and constraints of the database","Has never been updated"],"a":2,"e":"Validity means all schema constraints hold."},
+{"q":"The goal of the three-schema architecture is to:","o":["Separate the user applications from the physical database","Increase data redundancy","Merge all schemas into one","Remove the DBMS"],"a":0,"e":"The architecture insulates applications from physical storage."},
+{"q":"The three levels of the three-schema architecture are:","o":["Physical, logical and virtual","Internal, conceptual and external","Input, process and output","Client, server and network"],"a":1,"e":"The levels are internal, conceptual and external."},
+{"q":"The internal schema describes:","o":["User views","Entities and relationships for the whole database","Physical storage structures and access paths (e.g., indexes)","Application programs"],"a":2,"e":"The internal level deals with physical storage."},
+{"q":"The conceptual schema describes:","o":["Only the physical storage","Only one user's view","Only indexes","The structure and constraints of the whole database for a community of users"],"a":3,"e":"The conceptual level describes the entire database logically."},
+{"q":"The conceptual schema:","o":["Describes disk block addresses","Hides the details of physical storage structures","Describes indexes","Describes hashing"],"a":1,"e":"It abstracts away physical storage details."},
+{"q":"Data independence is the capacity to:","o":["Change the schema at one level without having to change the schema at the next higher level","Delete data without permission","Store data without a schema","Duplicate data across levels"],"a":0,"e":"Data independence shields higher levels from lower-level changes."},
+{"q":"Logical data independence is the capacity to change:","o":["The internal schema without changing the conceptual schema","The conceptual schema without changing external schemas and application programs","The hardware without changing software","The external schema without changing the user"],"a":1,"e":"Logical independence protects views from conceptual changes."},
+{"q":"Physical data independence is the capacity to change:","o":["The conceptual schema without changing external schemas","The external schema without changing programs","The internal schema without changing the conceptual schema","The DBMS without changing the OS"],"a":2,"e":"Physical independence protects the logical design from storage changes."},
+{"q":"Creating a new index to improve performance is an example of:","o":["Changing the external schema","Changing the conceptual schema (logical data independence)","Changing user views","Changing the internal schema (physical data independence)"],"a":3,"e":"An index is a storage structure, so only the internal level changes."},
+{"q":"Adding a new record type or data item to the conceptual schema without changing application programs requires:","o":["Logical data independence","Physical data independence","Data redundancy","Data duplication"],"a":0,"e":"Logical independence shields programs from conceptual additions."},
+{"q":"Which type of data independence is harder to achieve?","o":["Physical data independence","Both are equally easy","Neither exists","Logical data independence"],"a":3,"e":"Programs depend heavily on logical structure, making it harder to hide."},
+{"q":"DDL stands for:","o":["Data Definition Language","Data Delivery Language","Database Design Logic","Dynamic Data Link"],"a":0,"e":"DDL defines database structures."},
+{"q":"The DDL is used by the DBA and database designers to specify the:","o":["Query results","Application interfaces","Conceptual schema of a database","Disk speed"],"a":2,"e":"DDL declares the conceptual schema."},
+{"q":"SQL is an example of a:","o":["Low-level machine language","High-level (non-procedural) language","Storage definition language only","View definition language only"],"a":1,"e":"SQL states what data is wanted, not how to get it."},
+{"q":"A high-level DML like SQL can be used:","o":["Only standalone","Only embedded","Only by the DBA","Standalone or embedded in a programming language"],"a":3,"e":"High-level DML works interactively or embedded in a host language."},
+{"q":"SDL (Storage Definition Language) is used to specify the:","o":["Internal schema","External schema","Conceptual schema","User queries"],"a":0,"e":"SDL describes physical storage, which is the internal level."},
+{"q":"VDL (View Definition Language) is used to specify:","o":["Internal storage","User views and their mappings to the conceptual schema","Backup schedules","Disk formats"],"a":1,"e":"VDL defines external views and maps them to the conceptual schema."},
+{"q":"Many DBMSs have their own buffer management module because:","o":["The OS has no disk access","It increases disk I/O","Buffer management has a considerable effect on performance","It removes the catalog"],"a":2,"e":"Managing its own buffers lets a DBMS reduce costly disk I/O."},
+{"q":"The stored data manager module controls access to:","o":["Only user passwords","Only the keyboard","DBMS information stored on disk, whether database or catalog","Only network traffic"],"a":2,"e":"It mediates all disk access to data and catalog."},
+{"q":"In the DBMS component modules figure, the top part shows:","o":["The internal storage modules","The users of the database environment and their interfaces","The disk hardware","The network"],"a":1,"e":"The upper part depicts users and their interfaces."},
+{"q":"In the DBMS component modules figure, the lower part shows:","o":["Only the users","Only the DBA","Only the interfaces","Internal modules responsible for storage of data and processing of transactions"],"a":3,"e":"The lower part handles storage and transaction processing."},
+{"q":"Parametric users:","o":["Do data entry work by supplying parameters to predefined transactions","Write host-language programs","Design the database","Tune the DBMS"],"a":0,"e":"Parametric users run predefined transactions with their own input values."},
+{"q":"The DDL compiler:","o":["Optimizes queries","Processes schema definitions and stores descriptions (meta-data) in the DBMS catalog","Extracts DML commands","Performs backups"],"a":1,"e":"The DDL compiler turns definitions into catalog meta-data."},
+{"q":"The query compiler:","o":["Stores schema definitions","Performs file reorganization","Parses and validates queries and compiles them into an internal form","Loads data files"],"a":2,"e":"It checks queries and converts them to internal form."},
+{"q":"The query optimizer is concerned with:","o":["Storing meta-data","Checking user passwords","Backing up data","Rearranging operations, eliminating redundancies, and using efficient algorithms and indexes"],"a":3,"e":"The optimizer finds an efficient way to execute a query."},
+{"q":"The precompiler:","o":["Extracts DML commands from an application program written in a host language","Compiles SQL into HTML","Stores the catalog","Optimizes disk access"],"a":0,"e":"It separates DML commands from host-language code."},
+{"q":"A canned transaction is:","o":["A deleted transaction","A pre-compiled transaction executed repeatedly by parametric users","A transaction that never completes","A backup file"],"a":1,"e":"Canned transactions are prebuilt and run repeatedly."},
+{"q":"The runtime database processor executes:","o":["Only backups","Only schema diagrams","Only user interface code","Privileged commands, executable query plans and canned transactions"],"a":3,"e":"It executes privileged commands, plans and canned transactions."},
+{"q":"Concurrency control and backup/recovery are integrated into the working of the:","o":["DDL compiler","Precompiler","Runtime database processor","Report generator"],"a":2,"e":"The runtime processor is where data access actually happens."},
+{"q":"The DBA staff uses the DDL and privileged commands to:","o":["Define the database and tune it","Enter parametric data","Write canned transactions","Compile host programs"],"a":0,"e":"DBAs use these to define and tune the database."},
+{"q":"Which utility loads existing data files (text or sequential) into the database?","o":["Backup utility","Reorganization utility","Performance monitoring utility","Loading utility"],"a":3,"e":"The loading utility imports existing files."},
+{"q":"An incremental backup:","o":["Records only the changes since the previous backup, saving storage space","Copies the entire database each time","Deletes old data","Reorganizes files"],"a":0,"e":"Incremental backups save only what changed."},
+{"q":"Which utility reorganizes database files into different file organizations and creates new access paths?","o":["Loading","Database storage reorganization","Backup","Report generation"],"a":1,"e":"Reorganization restructures files for better performance."},
+{"q":"Which utility monitors database usage and provides statistics to the DBA?","o":["Loading","Backup","Performance monitoring","Data compression"],"a":2,"e":"Monitoring supplies usage statistics for tuning decisions."},
+{"q":"Data models define:","o":["How hardware is manufactured","How the logical structure of a database is modeled","How users log in","How networks are cabled"],"a":1,"e":"A data model describes the logical structure of data."},
+{"q":"The Entity-Relationship (ER) model is based on:","o":["Files and folders","Hardware devices","The notion of real-world entities and relationships among them","Programming loops"],"a":2,"e":"ER modeling represents real things and their associations."},
+{"q":"When formulating a real-world scenario, the ER model creates:","o":["Only tables","Only indexes","Only queries","Entity sets, relationship sets, attributes and constraints"],"a":3,"e":"ER modeling yields these four conceptual elements."},
+{"q":"Relational Database Management Systems (RDBMS) contain databases with:","o":["Multiple tables, some or all of which are related","A single table only","Only unrelated files","Only images"],"a":0,"e":"Relational databases organize data into related tables."},
+{"q":"EMPLOYEE, DEPARTMENT and PROJECT are examples of:","o":["Entities (entity types)","Attributes","Relationships","Constraints"],"a":0,"e":"They are distinct things the company stores data about."},
+{"q":"In the Address hierarchy, Street_address can be further divided into:","o":["City, State and Zip","Name and Salary","Country and Region","Number, Street and Apartment_number"],"a":3,"e":"A street address breaks into number, street and apartment."},
+{"q":"Age, derivable from Birth_date and the current date, is a:","o":["Stored attribute","Derived attribute","Key attribute","Multivalued attribute"],"a":1,"e":"Age is computed rather than stored."},
+{"q":"Birth_date, from which Age is derived, is a:","o":["Derived attribute","Composite relationship","Stored attribute","Weak attribute"],"a":2,"e":"Birth_date is stored directly and used to derive Age."},
+{"q":"A complex attribute is one that is:","o":["Only composite","Only multivalued","Only derived","Both composite and multivalued"],"a":3,"e":"Complex attributes nest composite and multivalued parts."},
+{"q":"Which of the following is NOT one of the three main ER model concepts?","o":["Entities","Indexes","Attributes","Relationships"],"a":1,"e":"Indexes are physical structures, not ER concepts."},
+{"q":"A key attribute is shown in an ER diagram:","o":["In a double oval","As a dashed oval","Underlined","In a diamond"],"a":2,"e":"Key attribute names are underlined."},
+{"q":"A weak entity type is shown as a:","o":["Double rectangle","Single rectangle","Dashed rectangle","Double oval"],"a":0,"e":"A double rectangle marks a weak entity type."},
+{"q":"An identifying relationship is shown as a:","o":["Single diamond","Double oval","Dashed diamond","Double diamond"],"a":3,"e":"A double diamond marks an identifying relationship."},
+{"q":"Which are the four initial entity types of the COMPANY database?","o":["STUDENT, COURSE, SECTION, GRADE","DEPARTMENT, PROJECT, EMPLOYEE, DEPENDENT","SUPPLIER, PART, PROJECT, ORDER","BANK, CUSTOMER, LOAN, ACCOUNT"],"a":1,"e":"These four come from the initial COMPANY requirements."},
+{"q":"A weak entity type is an entity that:","o":["Has two keys","Has no attributes","Does not have a key attribute of its own","Has no relationships"],"a":2,"e":"It relies on an owner entity for identification."},
+{"q":"In the COMPANY database, the weak entity type is:","o":["DEPENDENT","EMPLOYEE","DEPARTMENT","PROJECT"],"a":0,"e":"A dependent is identified only through an employee."},
+{"q":"The identifying entity type of DEPENDENT is:","o":["DEPARTMENT","PROJECT","EMPLOYEE","SUPERVISION"],"a":2,"e":"EMPLOYEE owns and identifies its dependents."},
+{"q":"The identifying relationship type of DEPENDENT is:","o":["WORKS_FOR","DEPENDENTS_OF","MANAGES","CONTROLS"],"a":1,"e":"DEPENDENTS_OF connects dependents to their owning employee."},
+{"q":"The partial key of the weak entity DEPENDENT is:","o":["SSN","Salary","Department number","The dependent's first name"],"a":3,"e":"First name distinguishes dependents of the same employee."},
+{"q":"In general, an n-ary relationship is:","o":["Not equivalent to n binary relationships","Always equivalent to n binary relationships","Always weak","Always recursive"],"a":0,"e":"Binary relationships can lose information a single n-ary one captures."},
+{"q":"Constraints are harder to specify for:","o":["Binary relationships","Attributes","Higher-degree relationships (n > 2)","Keys"],"a":2,"e":"Constraints across three or more participants are more complex."},
+{"q":"The SUPPLY relationship among SUPPLIER, PART and PROJECT is an example of a:","o":["Ternary relationship","Binary relationship","Recursive relationship","Unary relationship"],"a":0,"e":"Three entity types participate, so its degree is three."},
+{"q":"A recursive relationship type is one in which:","o":["Two different entity types participate","The same entity type participates more than once in distinct roles","No entity participates","Only weak entities participate"],"a":1,"e":"One entity type plays two or more roles."},
+{"q":"In the SUPERVISION relationship, EMPLOYEE participates in the roles of:","o":["Manager and department","Worker and project","Parent and dependent","Supervisor and supervisee"],"a":3,"e":"Employees supervise other employees."},
+{"q":"The cardinality ratio specifies:","o":["The minimum participation","The number of attributes","The data type","The maximum participation"],"a":3,"e":"Cardinality gives the maximum number of relationship instances per entity."},
+{"q":"In the Surgeon 'Headed by' HOD example, the cardinality ratio is:","o":["1:1","1:N","M:N","N:1"],"a":0,"e":"One surgeon heads it, and that surgeon heads only one."},
+{"q":"In the Surgeon Department 'Has' Doctors example, the cardinality ratio is:","o":["1:1","1:N","M:N","N:M only"],"a":1,"e":"One department has many doctors."},
+{"q":"The participation constraint specifies whether:","o":["An attribute is composite","A key is unique","The existence of an entity depends on its being related to another entity via the relationship type","A relationship is recursive"],"a":2,"e":"Participation captures existence dependency."},
+{"q":"Total participation means that:","o":["Only some entities are related","Every entity in the entity set must be related to another entity via the relationship","No entity is related","Only keys participate"],"a":1,"e":"Total means every entity must participate."},
+{"q":"Partial participation means that:","o":["Some, but not necessarily all, entities are related via the relationship","All entities are related","No entities are related","Only weak entities participate"],"a":0,"e":"Partial means participation is optional for some entities."},
+{"q":"Total participation is shown in ER diagrams by a:","o":["Single line","Dashed line","Double line","Wavy line"],"a":2,"e":"A double line indicates total participation."},
+{"q":"Participation of EMPLOYEE in WORKS_FOR is:","o":["Partial","Optional","Not defined","Total"],"a":3,"e":"Every employee must work for a department."},
+{"q":"In the (min, max) notation, the default (no constraint) is:","o":["min = 0, max = n","min = 1, max = 1","min = 1, max = n","min = n, max = 0"],"a":0,"e":"Zero minimum and unlimited maximum impose no restriction."},
+{"q":"The (min, max) participation of EMPLOYEE in MANAGES is:","o":["(1,1)","(0,n)","(1,n)","(0,1)"],"a":3,"e":"An employee may manage none or at most one department."},
+{"q":"The (min, max) participation of DEPARTMENT in MANAGES is:","o":["(0,1)","(1,1)","(0,n)","(1,n)"],"a":1,"e":"Each department has exactly one manager."},
+{"q":"The (min, max) participation of EMPLOYEE in WORKS_FOR is:","o":["(0,1)","(0,n)","(1,1)","(1,n)"],"a":2,"e":"Each employee works for exactly one department."},
+{"q":"How many relationship types were identified in the refined COMPANY schema?","o":["Four","Five","Six","Eight"],"a":2,"e":"They are WORKS_FOR, MANAGES, CONTROLS, SUPERVISION, WORKS_ON and DEPENDENTS_OF."},
+{"q":"All relationship types in the COMPANY schema are:","o":["Ternary (degree 3)","Unary","N-ary (n > 3)","Binary (degree 2)"],"a":3,"e":"Each of them links two participants."},
+{"q":"Which of the following is NOT a relationship type in the COMPANY schema?","o":["WORKS_FOR","ENROLLED_IN","CONTROLS","DEPENDENTS_OF"],"a":1,"e":"ENROLLED_IN belongs to a university setting."},
+{"q":"The CONTROLS relationship is between:","o":["DEPARTMENT and PROJECT","EMPLOYEE and PROJECT","EMPLOYEE and DEPENDENT","EMPLOYEE and EMPLOYEE"],"a":0,"e":"Departments control projects."},
+{"q":"The cardinality of CONTROLS (DEPARTMENT : PROJECT) is:","o":["N:1","1:1","M:N","1:N"],"a":3,"e":"One department controls many projects, each with one controller."},
+{"q":"The WORKS_ON relationship between EMPLOYEE and PROJECT is:","o":["1:1","1:N","M:N","N:1"],"a":2,"e":"Employees work on many projects, and projects have many employees."},
+{"q":"The Hours attribute in the COMPANY ER diagram belongs to the relationship:","o":["MANAGES","WORKS_ON","CONTROLS","SUPERVISION"],"a":1,"e":"Hours depends on the employee-project pair."},
+{"q":"The cardinality of WORKS_FOR (EMPLOYEE : DEPARTMENT) is:","o":["N:1","1:1","1:N","M:N"],"a":0,"e":"Many employees work for one department."},
+{"q":"The cardinality of SUPERVISION (supervisor : supervisee) is:","o":["1:N","N:1","1:1","M:N"],"a":0,"e":"One supervisor oversees many supervisees."},
+{"q":"In the refined design, the 'Manager' attribute of DEPARTMENT was refined into the relationship:","o":["WORKS_FOR","CONTROLS","MANAGES","SUPERVISION"],"a":2,"e":"The manager attribute really links an employee to a department."},
+{"q":"MANAGES and WORKS_FOR are:","o":["The same relationship type","Two distinct relationship types between EMPLOYEE and DEPARTMENT","Weak entities","Derived attributes"],"a":1,"e":"Managing and working for are different associations."},
+{"q":"Locations of a DEPARTMENT in the COMPANY ER diagram is a:","o":["Key attribute","Derived attribute","Weak entity","Multivalued attribute"],"a":3,"e":"A department can have several locations."},
+{"q":"Name of EMPLOYEE in the COMPANY ER diagram is a composite attribute made of:","o":["Fname, Minit and Lname","Street, City and Zip","Bdate and Sex","Hours and Salary"],"a":0,"e":"Name splits into first, middle initial and last."},
+{"q":"The key attribute of EMPLOYEE in the COMPANY ER diagram is:","o":["Salary","Ssn","Sex","Address Answer Key 1. A     2. D       3. C        4. B        5. D        6. B        7. C     8. A 9. A    10. D       11. C       12. B       13. D       14. B       15. A   16. C 17. D    18. A       19. B       20. C       21. C       22. A       23. D   24. B 25. B    26. A       27. C       28. D       29. D       30. C       31. A   32. B 33. A    34. D       35. B       36. C       37. C       38. D       39. B   40. A 41. C   42. A       43. D       44. B       45. C       46. B       47. D   48. A 49. D    50. B       51. C       52. A       53. A       54. D       55. C   56. B 57. D    58. C       59. A       60. B       61. A       62. D       63. C   64. B 65. D    66. C       67. A       68. B       69. C       70. D       71. B   72. A 73. B    74. C       75. D       76. A       77. D       78. A       79. C   80. B 81. D    82. A       83. B       84. C       85. C       86. B       87. D   88. A 89. B    90. C       91. D       92. A       93. B       94. D       95. C   96. A 97. D    98. A       99. B      100. C      101. B      102. C      103. D   104. A 105. A   106. D     107. B      108. C      109. D      110. B      111. C   112. A 113. D   114. B     115. C      116. A      117. C      118. B      119. D   120. A 121. C   122. A     123. B      124. D      125. D      126. A      127. B   128. C 129. B   130. A     131. C      132. D      133. A      134. D      135. B   136. C 137. C   138. D     139. B      140. A      141. D      142. C      143. B   144. A 145. A   146. C     147. B      148. D      149. A      150. B"],"a":1,"e":"Ssn uniquely identifies each employee."}
+];
+const $=id=>document.getElementById(id),L='ABCD';
+let picks=[],missedOnly=false;
+const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+function update(){
+  const done=quizData.filter((_,i)=>i in picks).length;
+  const score=quizData.filter((x,i)=>picks[i]===x.a).length;
+  $('stat').textContent=`Score ${score}/${done} · Answered ${done}/${quizData.length} · Missed ${done-score}`;
+  $('prog').value=done;
+  $('all').setAttribute('aria-pressed',!missedOnly);
+  $('miss').setAttribute('aria-pressed',missedOnly);
+}
+function filter(on){
+  missedOnly=on;
+  let shown=0;
+  quizData.forEach((x,i)=>{const hide=on&&!(i in picks&&picks[i]!==x.a);$('q'+i).hidden=hide;shown+=!hide});
+  $('empty').hidden=shown>0;
+  update();scrollTo(0,0);
+}
+function render(){
+  $('quiz').textContent='';
+  el('p','No missed questions yet. Choose “Show All” and answer some.',$('quiz')).id='empty';
+  quizData.forEach((x,i)=>{
+    const s=el('section','',$('quiz'));s.id='q'+i;
+    el('h2',`Q${i+1}. ${x.q}`,s);
+    const btns=x.o.map((o,j)=>el('button',`${L[j]}) ${o}`,s));
+    const why=el('p','',s);why.setAttribute('aria-live','polite');
+    btns.forEach((b,j)=>b.onclick=()=>{
+      picks[i]=j;
+      btns.forEach(n=>n.disabled=true);
+      btns[x.a].className='ok';btns[x.a].textContent+=' ✓';
+      if(j!==x.a){b.className='no';b.textContent+=' ✗'}
+      why.textContent=(j===x.a?'Correct. ':`Incorrect, the answer is ${L[x.a]}. `)+x.e;
+      update();
+    });
+  });
+  filter(false);
+}
+$('all').onclick=()=>filter(false);
+$('miss').onclick=()=>filter(true);
+$('reset').onclick=()=>{if(!Object.keys(picks).length||$('reset').dataset.sure){picks=[];delete $('reset').dataset.sure;$('reset').textContent='Reset Quiz';render()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to reset';setTimeout(()=>{delete $('reset').dataset.sure;$('reset').textContent='Reset Quiz'},3000)}};
+render();
+</script></body></html>
